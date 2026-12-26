@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>rupya.blr — Student Expense Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        blue: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script>
+        // Apply saved theme immediately to prevent flash of wrong theme
+        (function() {
+            const saved = localStorage.getItem('rupya-theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (saved === 'dark' || (!saved && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .dark body {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen">
+
+    <!-- ==================== LANDING PAGE ==================== -->
+    <div id="landingPage" class="min-h-screen flex flex-col bg-gradient-to-b from-white via-slate-50 to-blue-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 fade-in">
+        <!-- Landing Navbar -->
+        <header class="max-w-5xl w-full mx-auto px-5 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 dark:bg-blue-500 text-white flex items-center justify-center font-bold text-lg shadow-sm shadow-blue-600/20">
+                    ₹
+                </div>
+                <span class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">rupya<span class="text-blue-600 dark:text-blue-400">.blr</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- Theme Toggle Button -->
+                <button onclick="toggleTheme()" aria-label="Toggle dark mode" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+                <button onclick="openDashboard()" class="text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 px-4 py-2 rounded-xl transition-colors">
+                    Open App
+                </button>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <main class="flex-1 max-w-5xl w-full mx-auto px-5 pt-12 pb-16 sm:pt-20 flex flex-col items-center text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/70 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 text-xs font-semibold mb-6">
+                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                Built for college life in Bengaluru
+            </div>
+
+            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white max-w-3xl leading-[1.1]">
+                Track every chai, metro ride &amp; PG bill—<span class="text-blue-600 dark:text-blue-400">effortlessly.</span>
+            </h1>
+
+            <p class="mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
+                A fast, minimalist expense tracker for students in Bengaluru. Log spending in seconds, see where your money goes, and save everything right in your browser.
+            </p>
+
+            <!-- Hero CTAs -->
+            <div class="mt-8 flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+                <button onclick="openDashboard()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 active:scale-[0.98] text-white font-semibold px-7 py-3.5 rounded-2xl shadow-lg shadow-blue-600/25 transition-all text-sm">
+                    Launch Demo Tracker
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 3-Card Feature Highlights -->
+            <section class="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 w-full text-left">
+                <div class="bg-white dark:bg-slate-800/80 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+                    <div class="w-11 h-11 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xl mb-4">
+                        💾
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Instant Local Storage</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                        No sign-up or setup required. Every expense and budget change is automatically saved in your browser.
+                    </p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800/80 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl mb-4">
+                        🏷️
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Quick Category Tagging</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                        Tailored presets for Hostel/Food, Commute/Bus, Hangouts, Subscriptions, Study/Supplies, and more.
+                    </p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800/80 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl mb-4">
+                        📊
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Monthly Budget Alerts</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                        Visual progress bars shift from blue to amber to red so you never run short before month-end.
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Minimal Footer -->
+        <footer class="max-w-5xl w-full mx-auto px-5 py-6 border-t border-slate-200/60 dark:border-slate-800 text-center text-xs text-slate-400 dark:text-slate-500">
+            rupya.blr — Simple local-storage expense tracking demo for students
+        </footer>
+    </div>
+
+    <!-- ==================== DASHBOARD ==================== -->
+    <div id="dashboardView" class="hidden min-h-screen pb-24 sm:pb-12 fade-in">
+        <!-- Sticky Dashboard Header -->
+        <header class="bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+                <button onclick="openLanding()" class="flex items-center gap-2.5 text-left hover:opacity-85 transition-opacity">
+                    <div class="w-9 h-9 rounded-xl bg-blue-600 dark:bg-blue-500 text-white flex items-center justify-center shadow-sm shadow-blue-600/20 font-bold text-lg">
+                        ₹
+                    </div>
+                    <div>
+                        <h1 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">rupya<span class="text-blue-600 dark:text-blue-400">.blr</span></h1>
+                        <p class="text-[11px] text-blue-600 dark:text-blue-400 font-medium mt-0.5 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                            Saved Locally
+                        </p>
+                    </div>
+                </button>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Theme Toggle Button -->
+                    <button onclick="toggleTheme()" aria-label="Toggle dark mode" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Desktop Add Expense Button -->
+                    <button onclick="openModal()" class="hidden sm:inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 active:scale-[0.98] text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm shadow-blue-600/25 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                        </svg>
+                        Add Expense
+                    </button>
+
+                    <!-- Home / Landing Button -->
+                    <button onclick="openLanding()" class="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        Home
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Main Content -->
+        <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+            <!-- Summary Cards Grid -->
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Total Spent Card -->
+                <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-700/70 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Spent</span>
+                        <span class="text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded-full" id="monthNameLabel">Month</span>
+                    </div>
+                    <p class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums" id="spentMonth">₹0</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5" id="todaySubLabel">Today: ₹0</p>
+                </div>
+
+                <!-- Daily Average Card -->
+                <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-700/70 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Daily Average</span>
+                        <span class="text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-full" id="todayDateLabel">Today</span>
+                    </div>
+                    <p class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums" id="dailyAvgValue">₹0</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5" id="monthTxCountLabel">0 expenses this month</p>
+                </div>
+
+                <!-- Remaining Monthly Budget Card -->
+                <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-700/70 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Remaining Budget</span>
+                            <button onclick="openBudgetModal()" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:underline transition-colors">
+                                Edit Limit
+                            </button>
+                        </div>
+                        <div class="flex items-baseline gap-1.5">
+                            <p class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums" id="budgetRemaining">₹0</p>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">of <span id="budgetLimitDisplay">₹8,000</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="mt-3">
+                        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div id="budgetProgressBar" class="h-full bg-blue-600 dark:bg-blue-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between items-center mt-1.5 text-[11px] font-medium">
+                            <span class="text-slate-500 dark:text-slate-400" id="budgetPercentLabel">0% used</span>
+                            <span class="text-blue-600 dark:text-blue-400 font-semibold" id="budgetStatusLabel">On track</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Content Grid: Visual Breakdown + Recent Expenses -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Left Column: Category Breakdown -->
+                <section class="lg:col-span-5 bg-white dark:bg-slate-800/90 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-700/70 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Category Breakdown</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Based on selected timeframe</p>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-700 px-2.5 py-1 rounded-lg tabular-nums" id="breakdownTotal">₹0</span>
+                    </div>
+                    <div id="breakdownContainer" class="space-y-3.5"></div>
+                </section>
+
+                <!-- Right Column: Recent Transactions List -->
+                <section class="lg:col-span-7 bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700/70 shadow-sm overflow-hidden">
+                    <div class="p-5 pb-3 border-b border-slate-100 dark:border-slate-700/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Recent Transactions</h2>
+                            <span class="text-xs font-medium text-slate-500 dark:text-slate-400" id="filteredCountLabel">0 items</span>
+                        </div>
+
+                        <!-- Timeframe Tabs -->
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                            <button data-timeframe="today" class="timeframe-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600">Today</button>
+                            <button data-timeframe="week" class="timeframe-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600">This Week</button>
+                            <button data-timeframe="month" class="timeframe-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap bg-blue-600 dark:bg-blue-500 text-white">This Month</button>
+                            <button data-timeframe="all" class="timeframe-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600">All</button>
+                        </div>
+
+                        <!-- Category Filter Pills -->
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1" id="categoryFilterBar"></div>
+                    </div>
+
+                    <div id="expenseList" class="divide-y divide-slate-100 dark:divide-slate-700/60 max-h-[520px] overflow-y-auto"></div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Mobile Floating Action Button (FAB) -->
+        <button onclick="openModal()" aria-label="Add Expense" class="sm:hidden fixed bottom-6 right-5 z-30 flex items-center gap-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 active:scale-95 text-white font-semibold px-5 py-3.5 rounded-full shadow-lg shadow-blue-600/30 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+            </svg>
+            Add Expense
+        </button>
+    </div>
+
+    <!-- ==================== ADD EXPENSE MODAL ==================== -->
+    <div id="expenseModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-800 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-700 overflow-hidden fade-in">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-700">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Add New Expense</h3>
+                <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="expenseForm" class="p-6 space-y-5">
+                <div>
+                    <label for="amountInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Amount (₹)</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-slate-400">₹</span>
+                        <input
+                            type="number"
+                            id="amountInput"
+                            step="0.01"
+                            min="1"
+                            required
+                            placeholder="0"
+                            inputmode="decimal"
+                            class="w-full pl-10 pr-4 py-3 text-3xl font-bold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 transition-all tabular-nums"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Category</label>
+                    <div id="categorySelector" class="grid grid-cols-2 gap-2"></div>
+                    <input type="hidden" id="selectedCategory" value="food">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="noteInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Title / Note</label>
+                        <input
+                            type="text"
+                            id="noteInput"
+                            maxlength="50"
+                            placeholder="e.g., Darshini Dosa"
+                            class="w-full px-3.5 py-2.5 text-sm text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-slate-900 transition-all"
+                        >
+                    </div>
+                    <div>
+                        <label for="dateInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Date</label>
+                        <input
+                            type="date"
+                            id="dateInput"
+                            required
+                            class="w-full px-3.5 py-2.5 text-sm text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-slate-900 transition-all"
+                        >
+                    </div>
+                </div>
+
+                <button type="submit" id="saveExpenseBtn" class="w-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 active:scale-[0.99] text-white font-semibold py-3.5 rounded-xl shadow-sm shadow-blue-600/25 transition-all text-sm">
+                    Save Expense
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== EDIT BUDGET MODAL ==================== -->
+    <div id="budgetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-700 overflow-hidden fade-in">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-700">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Set Monthly Budget</h3>
+                <button onclick="closeBudgetModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="budgetForm" class="p-6 space-y-4">
+                <div>
+                    <label for="budgetLimitInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Monthly Limit (₹)</label>
+                    <input
+                        type="number"
+                        id="budgetLimitInput"
+                        min="100"
+                        step="100"
+                        required
+                        class="w-full px-4 py-3 text-2xl font-bold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-slate-900 tabular-nums"
+                    >
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-semibold py-3 rounded-xl text-sm transition-colors">
+                    Update Budget
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-blue-600 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300">
+        Saved
+    </div>
+
+    <!-- ==================== LOCAL STORAGE APP LOGIC ==================== -->
+    <script>
+        const STORAGE_KEY_EXPENSES = 'rupya-blr-expenses';
+        const STORAGE_KEY_BUDGET = 'rupya-blr-budget';
+
+        // Categories tailored for Bengaluru students
+        const CATEGORIES = [
+            { id: 'food', label: 'Hostel / Food', icon: '☕', color: 'bg-amber-500', softBg: 'bg-amber-50 dark:bg-amber-950/50', text: 'text-amber-700 dark:text-amber-400' },
+            { id: 'commute', label: 'Commute / Bus', icon: '🚌', color: 'bg-sky-500', softBg: 'bg-sky-50 dark:bg-sky-950/50', text: 'text-sky-700 dark:text-sky-400' },
+            { id: 'hangouts', label: 'Hangouts', icon: '🎉', color: 'bg-rose-500', softBg: 'bg-rose-50 dark:bg-rose-950/50', text: 'text-rose-700 dark:text-rose-400' },
+            { id: 'subscriptions', label: 'Subscriptions', icon: '📱', color: 'bg-violet-500', softBg: 'bg-violet-50 dark:bg-violet-950/50', text: 'text-violet-700 dark:text-violet-400' },
+            { id: 'study', label: 'Study / Supplies', icon: '📚', color: 'bg-blue-500', softBg: 'bg-blue-50 dark:bg-blue-950/50', text: 'text-blue-700 dark:text-blue-400' },
+            { id: 'other', label: 'Other', icon: '📦', color: 'bg-slate-500', softBg: 'bg-slate-100 dark:bg-slate-700/60', text: 'text-slate-700 dark:text-slate-300' },
+        ];
+
+        // Utility Helpers
+        function getTodayISO() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatINR(amount) {
+            return '₹' + Number(amount || 0).toLocaleString('en-IN', {
+                maximumFractionDigits: 2,
+                minimumFractionDigits: 0
+            });
+        }
+
+        function formatDisplayDate(isoDate) {
+            if (!isoDate) return '';
+            const today = getTodayISO();
+            if (isoDate === today) return 'Today';
+            const d = new Date(isoDate + 'T00:00:00');
+            const y = new Date();
+            y.setDate(y.getDate() - 1);
+            const yesterday = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+            if (isoDate === yesterday) return 'Yesterday';
+            return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+        }
+
+        function getCategoryMeta(catId) {
+            return CATEGORIES.find(c => c.id === catId) || CATEGORIES[CATEGORIES.length - 1];
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[m]);
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+                toast.classList.remove('opacity-100');
+            }, 2400);
+        }
+
+        // Load / Save State in localStorage
+        function loadExpenses() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_EXPENSES);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {
+                console.warn('Could not read expenses from localStorage', e);
+            }
+            // Starter demo data so the dashboard looks helpful right away
+            const today = getTodayISO();
+            return [
+                { id: 'demo-1', amount: 85, category: 'food', note: 'Darshini Masala Dosa & Coffee', date: today, createdAt: Date.now() - 3600000 },
+                { id: 'demo-2', amount: 40, category: 'commute', note: 'BMTC Bus Pass / Metro Top-up', date: today, createdAt: Date.now() - 7200000 },
+                { id: 'demo-3', amount: 149, category: 'study', note: 'Printouts & Lab Record', date: today, createdAt: Date.now() - 10800000 }
+            ];
+        }
+
+        function saveExpenses() {
+            try {
+                localStorage.setItem(STORAGE_KEY_EXPENSES, JSON.stringify(expenses));
+            } catch (e) {
+                console.warn('Could not save expenses to localStorage', e);
+            }
+        }
+
+        function loadBudget() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_BUDGET);
+                const val = Number(raw);
+                if (!isNaN(val) && val >= 100) return val;
+            } catch (e) {
+                console.warn('Could not read budget from localStorage', e);
+            }
+            return 8000;
+        }
+
+        function saveBudget() {
+            try {
+                localStorage.setItem(STORAGE_KEY_BUDGET, String(monthlyBudget));
+            } catch (e) {
+                console.warn('Could not save budget to localStorage', e);
+            }
+        }
+
+        // App State
+        let expenses = loadExpenses();
+        let monthlyBudget = loadBudget();
+        let activeTimeframe = 'month';
+        let activeCategoryFilter = 'all';
+
+        // View Navigation
+        window.openDashboard = function() {
+            document.getElementById('landingPage').classList.add('hidden');
+            document.getElementById('dashboardView').classList.remove('hidden');
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.openLanding = function() {
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('landingPage').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // Theme Toggle Handler
+        window.toggleTheme = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('rupya-theme', isDark ? 'dark' : 'light');
+        };
+
+        // Filtering & Rendering
+        function getFilteredExpenses(ignoreCategory = false) {
+            const now = new Date();
+            const todayISO = getTodayISO();
+            const currentMonth = todayISO.slice(0, 7);
+
+            const weekStart = new Date(now);
+            const day = weekStart.getDay();
+            weekStart.setDate(weekStart.getDate() - day + (day === 0 ? -6 : 1));
+            weekStart.setHours(0, 0, 0, 0);
+
+            return expenses
+                .filter(exp => {
+                    if (!exp.date) return false;
+                    if (activeTimeframe === 'today') return exp.date === todayISO;
+                    if (activeTimeframe === 'month') return exp.date.startsWith(currentMonth);
+                    if (activeTimeframe === 'week') {
+                        return new Date(exp.date + 'T00:00:00') >= weekStart;
+                    }
+                    return true;
+                })
+                .filter(exp => ignoreCategory || activeCategoryFilter === 'all' || exp.category === activeCategoryFilter)
+                .sort((a, b) => {
+                    if (b.date !== a.date) return b.date.localeCompare(a.date);
+                    return (b.createdAt || 0) - (a.createdAt || 0);
+                });
+        }
+
+        function renderSummary() {
+            const todayISO = getTodayISO();
+            const currentMonth = todayISO.slice(0, 7);
+            const now = new Date();
+
+            document.getElementById('todayDateLabel').textContent = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+            document.getElementById('monthNameLabel').textContent = now.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+
+            const todayTotal = expenses.filter(e => e.date === todayISO).reduce((s, e) => s + Number(e.amount), 0);
+            const monthItems = expenses.filter(e => (e.date || '').startsWith(currentMonth));
+            const monthTotal = monthItems.reduce((s, e) => s + Number(e.amount), 0);
+            const dailyAvg = now.getDate() > 0 ? monthTotal / now.getDate() : 0;
+
+            document.getElementById('spentMonth').textContent = formatINR(monthTotal);
+            document.getElementById('todaySubLabel').textContent = `Today: ${formatINR(todayTotal)}`;
+            document.getElementById('dailyAvgValue').textContent = formatINR(Math.round(dailyAvg));
+            document.getElementById('monthTxCountLabel').textContent = `${monthItems.length} ${monthItems.length === 1 ? 'expense' : 'expenses'} this month`;
+
+            const remaining = monthlyBudget - monthTotal;
+            const rawPct = monthlyBudget > 0 ? Math.round((monthTotal / monthlyBudget) * 100) : 0;
+            const pct = Math.min(rawPct, 100);
+
+            const remEl = document.getElementById('budgetRemaining');
+            remEl.textContent = remaining >= 0 ? formatINR(remaining) : `-${formatINR(Math.abs(remaining))}`;
+            remEl.className = `text-2xl font-bold tracking-tight tabular-nums ${remaining < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`;
+            document.getElementById('budgetLimitDisplay').textContent = formatINR(monthlyBudget);
+
+            const bar = document.getElementById('budgetProgressBar');
+            bar.style.width = `${pct}%`;
+            const statusEl = document.getElementById('budgetStatusLabel');
+            if (rawPct >= 100) {
+                bar.className = 'h-full bg-rose-500 rounded-full transition-all duration-500';
+                statusEl.textContent = 'Over budget';
+                statusEl.className = 'text-rose-600 dark:text-rose-400 font-semibold';
+            } else if (rawPct >= 75) {
+                bar.className = 'h-full bg-amber-500 rounded-full transition-all duration-500';
+                statusEl.textContent = 'Approaching limit';
+                statusEl.className = 'text-amber-600 dark:text-amber-400 font-semibold';
+            } else {
+                bar.className = 'h-full bg-blue-600 dark:bg-blue-500 rounded-full transition-all duration-500';
+                statusEl.textContent = 'On track';
+                statusEl.className = 'text-blue-600 dark:text-blue-400 font-semibold';
+            }
+            document.getElementById('budgetPercentLabel').textContent = `${rawPct}% used`;
+        }
+
+        function renderBreakdown() {
+            const container = document.getElementById('breakdownContainer');
+            const items = getFilteredExpenses(true);
+            const total = items.reduce((s, e) => s + Number(e.amount), 0);
+            document.getElementById('breakdownTotal').textContent = formatINR(total);
+
+            if (total === 0) {
+                container.innerHTML = `<div class="py-8 text-center text-sm text-slate-400 dark:text-slate-500">No spending in this period yet.</div>`;
+                return;
+            }
+
+            const totals = {};
+            items.forEach(e => { totals[e.category] = (totals[e.category] || 0) + Number(e.amount); });
+
+            container.innerHTML = Object.entries(totals)
+                .sort((a, b) => b[1] - a[1])
+                .map(([catId, amt]) => {
+                    const meta = getCategoryMeta(catId);
+                    const pct = Math.round((amt / total) * 100);
+                    return `
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">${meta.icon} ${meta.label}</span>
+                                <span class="font-semibold text-slate-900 dark:text-white tabular-nums">${formatINR(amt)} <span class="text-slate-400 dark:text-slate-500 font-normal ml-1">${pct}%</span></span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full ${meta.color} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        function renderCategoryFilters() {
+            const bar = document.getElementById('categoryFilterBar');
+            const allBtn = `<button onclick="setCategoryFilter('all')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${activeCategoryFilter === 'all' ? 'bg-blue-600 dark:bg-blue-500 text-white' : 'bg-slate-50 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700'}">All</button>`;
+            bar.innerHTML = allBtn + CATEGORIES.map(cat => `
+                <button onclick="setCategoryFilter('${cat.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap flex items-center gap-1 ${activeCategoryFilter === cat.id ? 'bg-blue-600 dark:bg-blue-500 text-white' : 'bg-slate-50 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700'}">
+                    ${cat.icon} ${cat.label}
+                </button>
+            `).join('');
+        }
+
+        function renderExpenseList() {
+            const list = document.getElementById('expenseList');
+            const items = getFilteredExpenses();
+            document.getElementById('filteredCountLabel').textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+
+            if (items.length === 0) {
+                list.innerHTML = `
+                    <div class="py-12 px-6 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-700 text-2xl flex items-center justify-center mx-auto">💸</div>
+                        <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">No expenses found</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Tap "+ Add Expense" to save your first entry.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = items.map(exp => {
+                const meta = getCategoryMeta(exp.category);
+                return `
+                    <div class="flex items-center justify-between px-5 py-3.5 hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition-colors">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-10 h-10 rounded-xl ${meta.softBg} flex items-center justify-center text-lg shrink-0">${meta.icon}</div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(exp.note || meta.label)}</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
+                                    <span class="${meta.text} font-medium">${meta.label}</span>
+                                    <span>•</span>
+                                    <span>${formatDisplayDate(exp.date)}</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0 ml-3">
+                            <span class="text-sm font-bold text-slate-900 dark:text-white tabular-nums">${formatINR(Number(exp.amount))}</span>
+                            <button onclick="deleteExpense('${exp.id}')" aria-label="Delete" class="p-1.5 rounded-lg text-slate-300 dark:text-slate-600 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCategorySelector() {
+            const selected = document.getElementById('selectedCategory').value;
+            document.getElementById('categorySelector').innerHTML = CATEGORIES.map(cat => `
+                <button type="button" onclick="selectCategory('${cat.id}')" class="flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left text-xs font-semibold transition-all ${cat.id === selected ? 'border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 ring-1 ring-blue-600 dark:ring-blue-500' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/60'}">
+                    <span class="text-base">${cat.icon}</span>
+                    <span class="truncate">${cat.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function renderAll() {
+            renderSummary();
+            renderBreakdown();
+            renderCategoryFilters();
+            renderExpenseList();
+        }
+
+        // Exposed Window Actions
+        window.selectCategory = (catId) => {
+            document.getElementById('selectedCategory').value = catId;
+            renderCategorySelector();
+        };
+
+        window.setCategoryFilter = (catId) => {
+            activeCategoryFilter = catId;
+            renderCategoryFilters();
+            renderExpenseList();
+        };
+
+        window.deleteExpense = (id) => {
+            expenses = expenses.filter(e => e.id !== id);
+            saveExpenses();
+            renderAll();
+            showToast('Expense deleted');
+        };
+
+        window.openModal = () => {
+            document.getElementById('dateInput').value = getTodayISO();
+            document.getElementById('amountInput').value = '';
+            document.getElementById('noteInput').value = '';
+            renderCategorySelector();
+            const modal = document.getElementById('expenseModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('amountInput').focus(), 50);
+        };
+
+        window.closeModal = () => {
+            const modal = document.getElementById('expenseModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.openBudgetModal = () => {
+            document.getElementById('budgetLimitInput').value = monthlyBudget;
+            const modal = document.getElementById('budgetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeBudgetModal = () => {
+            const modal = document.getElementById('budgetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        // Form Submissions (Saved to localStorage)
+        document.getElementById('expenseForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('amountInput').value);
+            if (isNaN(amount) || amount <= 0) return;
+
+            expenses.unshift({
+                id: 'exp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                amount,
+                category: document.getElementById('selectedCategory').value,
+                note: document.getElementById('noteInput').value.trim(),
+                date: document.getElementById('dateInput').value || getTodayISO(),
+                createdAt: Date.now()
+            });
+
+            saveExpenses();
+            renderAll();
+            closeModal();
+            showToast(`Saved ${formatINR(amount)}`);
+        });
+
+        document.getElementById('budgetForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = parseFloat(document.getElementById('budgetLimitInput').value);
+            if (isNaN(val) || val < 100) return;
+
+            monthlyBudget = val;
+            saveBudget();
+            renderSummary();
+            closeBudgetModal();
+            showToast('Budget updated');
+        });
+
+        // Timeframe Tabs
+        document.querySelectorAll('.timeframe-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeTimeframe = btn.dataset.timeframe;
+                document.querySelectorAll('.timeframe-btn').forEach(b => {
+                    b.className = 'timeframe-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600';
+                });
+                btn.className = 'timeframe-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap bg-blue-600 dark:bg-blue-500 text-white';
+                renderBreakdown();
+                renderExpenseList();
+            });
+        });
+
+        // Backdrop close
+        ['expenseModal', 'budgetModal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', (e) => {
+                if (e.target.id === id) {
+                    if (id === 'expenseModal') closeModal();
+                    if (id === 'budgetModal') closeBudgetModal();
+                }
+            });
+        });
+
+        // Initial render
+        renderAll();
+    </script>
+</body>
+</html>
